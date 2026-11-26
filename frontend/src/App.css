@@ -1,0 +1,39 @@
+.app {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.tagline {
+  color: #555;
+}
+
+.health {
+  border: 1px solid #ccc;
+  border-left-width: 6px;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
+
+.health--up {
+  border-left-color: #1f8a4c;
+}
+
+.health--down {
+  border-left-color: #c0392b;
+}
+
+.health dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.health dt {
+  font-weight: 600;
+}
+
+.health dd {
+  margin: 0;
+}
