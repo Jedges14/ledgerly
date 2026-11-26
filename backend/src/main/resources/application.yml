@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: ledgerly
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/ledgerly}
+    username: ${DB_USERNAME:ledgerly}
+    password: ${DB_PASSWORD:ledgerly}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+
+ledgerly:
+  version: "@project.version@"
