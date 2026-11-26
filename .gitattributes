@@ -1,0 +1,7 @@
+# Normalize line endings so Prettier/Java checks behave the same on Windows and CI.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.svg text eol=lf
