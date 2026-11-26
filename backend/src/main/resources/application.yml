@@ -1,6 +1,9 @@
 spring:
   application:
     name: ledgerly
+  config:
+    # Local dev convenience: read the repo-root .env (run from backend/). Absent in CI, so optional.
+    import: optional:file:../.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5434/ledgerly}
     username: ${DB_USERNAME:ledgerly}
