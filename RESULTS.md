@@ -111,9 +111,7 @@ endpoints** (auth 3, clients 5, invoices 6, expenses 5 + categories 1, receipts 
 
 ### Receipt extraction accuracy (SROIE)
 
-**Not measured yet.** The harness (`eval/receipts`) is built and smoke-tested against the fake
-extractor, but the real run needs the local model (`qwen3-vl:4b`, ~3.3 GB) and the SROIE sample
-downloaded. No accuracy number is claimed until that run is recorded here.
+Not measured at this commit; see the 2026-11-30 SROIE entry at the top of this file.
 
 ## 2026-11-29, commit `4cffb85` (end of Sprint 2)
 
