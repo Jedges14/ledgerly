@@ -3,17 +3,14 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const apiTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8080';
+// The SPA calls relative /api/... URLs; Vite (dev and preview) forwards them to Spring Boot.
+const proxy = { '/api': { target: apiTarget, changeOrigin: true } };
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  server: {
-    port: 5173,
-    proxy: {
-      // The SPA calls relative /api/... URLs; in dev Vite forwards them to Spring Boot.
-      '/api': { target: apiTarget, changeOrigin: true },
-    },
-  },
+  server: { port: 5173, proxy },
+  preview: { port: 5173, proxy },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
