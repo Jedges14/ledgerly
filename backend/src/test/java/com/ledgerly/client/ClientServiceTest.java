@@ -11,7 +11,9 @@ import static org.mockito.Mockito.when;
 
 import com.ledgerly.client.dto.ClientRequest;
 import com.ledgerly.client.dto.ClientResponse;
+import com.ledgerly.common.ConflictException;
 import com.ledgerly.common.NotFoundException;
+import com.ledgerly.invoice.InvoiceRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -28,12 +30,14 @@ class ClientServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-29T20:00:00Z");
 
     private ClientRepository repository;
+    private InvoiceRepository invoices;
     private ClientService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(ClientRepository.class);
-        service = new ClientService(repository, Clock.fixed(NOW, ZoneOffset.UTC));
+        invoices = mock(InvoiceRepository.class);
+        service = new ClientService(repository, invoices, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -101,5 +105,16 @@ class ClientServiceTest {
         assertThat(page.content()).extracting(ClientResponse::name).containsExactly("A");
         assertThat(page.totalElements()).isEqualTo(1);
         assertThat(page.totalPages()).isEqualTo(1);
+    }
+
+    @Test
+    void deleteIsBlockedWhenClientHasInvoices() {
+        Client client = new Client(5L, "A", null, null, NOW);
+        org.springframework.test.util.ReflectionTestUtils.setField(client, "id", 1L);
+        when(repository.findByIdAndUserId(1L, 5L)).thenReturn(Optional.of(client));
+        when(invoices.existsByClientId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.delete(5L, 1L)).isInstanceOf(ConflictException.class);
+        verify(repository, never()).delete(any());
     }
 }
