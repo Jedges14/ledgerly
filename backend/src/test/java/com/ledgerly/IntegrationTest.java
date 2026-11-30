@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
@@ -45,7 +46,7 @@ public abstract class IntegrationTest {
         return request.contentType(MediaType.APPLICATION_JSON).content(json);
     }
 
-    protected static MockHttpServletRequestBuilder as(String token, MockHttpServletRequestBuilder request) {
+    protected static <B extends AbstractMockHttpServletRequestBuilder<B>> B as(String token, B request) {
         return request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
     }
 
