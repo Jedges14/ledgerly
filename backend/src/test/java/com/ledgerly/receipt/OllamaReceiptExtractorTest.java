@@ -41,7 +41,7 @@ class OllamaReceiptExtractorTest {
         server = MockRestServiceServer.bindTo(builder).build();
         ReceiptProperties.Ollama config =
                 new ReceiptProperties.Ollama("http://ollama.test", "qwen3-vl:4b", Duration.ofSeconds(5), 2,
-                        Duration.ofMillis(1), false);
+                        Duration.ofMillis(1), false, 1600, 8192);
         extractor = new OllamaReceiptExtractor(builder.build(), config, CLOCK);
     }
 
@@ -63,6 +63,7 @@ class OllamaReceiptExtractorTest {
                 .andExpect(jsonPath("$.stream").value(false))
                 .andExpect(jsonPath("$.think").value(false))
                 .andExpect(jsonPath("$.options.temperature").value(0))
+                .andExpect(jsonPath("$.options.num_ctx").value(8192))
                 .andExpect(jsonPath("$.format.required", Matchers.hasItems("vendor", "date", "total")))
                 .andExpect(jsonPath("$.messages[0].role").value("user"))
                 .andExpect(jsonPath("$.messages[0].images[0]").value(Base64.getEncoder().encodeToString(png)))
@@ -79,12 +80,24 @@ class OllamaReceiptExtractorTest {
     }
 
     @Test
-    void convertsPdfToPngBeforeSending() {
+    void rendersPdfToAnImageBeforeSending() {
+        // A letter page at 150 DPI is 1275x1650, so it is also scaled to fit 1600 px and sent as JPEG.
         server.expect(once(), requestTo(URL))
-                .andExpect(jsonPath("$.messages[0].images[0]", Matchers.startsWith("iVBORw0KGgo"))) // PNG base64
+                .andExpect(jsonPath("$.messages[0].images[0]", Matchers.startsWith("/9j/"))) // JPEG base64
                 .andRespond(withSuccess(chatResponse(GOOD), MediaType.APPLICATION_JSON));
 
         extractor.extract(TestImages.pdf(), ContentSniffer.PDF);
+
+        server.verify();
+    }
+
+    @Test
+    void downscalesLargeImagesBeforeSending() {
+        server.expect(once(), requestTo(URL))
+                .andExpect(jsonPath("$.messages[0].images[0]", Matchers.startsWith("/9j/"))) // JPEG base64
+                .andRespond(withSuccess(chatResponse(GOOD), MediaType.APPLICATION_JSON));
+
+        extractor.extract(TestImages.image("png", 2400, 3400), ContentSniffer.PNG);
 
         server.verify();
     }

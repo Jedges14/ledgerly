@@ -77,7 +77,8 @@ public class OllamaReceiptExtractor implements ReceiptExtractor {
 
     @Override
     public Result extract(byte[] image, String contentType) {
-        byte[] png = ContentSniffer.PDF.equals(contentType) ? PdfRasterizer.firstPageAsPng(image) : image;
+        byte[] raster = ContentSniffer.PDF.equals(contentType) ? PdfRasterizer.firstPageAsPng(image) : image;
+        byte[] png = ImageScaler.fitWithin(raster, config.maxImageDimension());
         Map<String, Object> body = Map.of(
                 "model", config.model(),
                 "stream", false,
@@ -85,7 +86,7 @@ public class OllamaReceiptExtractor implements ReceiptExtractor {
                 // for structured extraction it is off by default (configurable).
                 "think", config.think(),
                 "format", SCHEMA,
-                "options", Map.of("temperature", 0),
+                "options", Map.of("temperature", 0, "num_ctx", config.contextLength()),
                 "messages", List.of(Map.of(
                         "role", "user",
                         "content", PROMPT,

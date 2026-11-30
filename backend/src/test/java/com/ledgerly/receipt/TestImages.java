@@ -17,13 +17,17 @@ public final class TestImages {
     }
 
     public static byte[] image(String format) {
-        BufferedImage image = new BufferedImage(120, 160, BufferedImage.TYPE_INT_RGB);
+        return image(format, 120, 160);
+    }
+
+    public static byte[] image(String format, int width, int height) {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setColor(Color.WHITE);
-        g.fillRect(0, 0, 120, 160);
+        g.fillRect(0, 0, width, height);
         g.setColor(Color.BLACK);
         g.drawString("SHOP", 10, 20);
-        g.drawString("TOTAL 4.95", 10, 140);
+        g.drawString("TOTAL 4.95", 10, height - 20);
         g.dispose();
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             ImageIO.write(image, format, out);

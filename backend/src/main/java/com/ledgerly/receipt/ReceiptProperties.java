@@ -25,6 +25,10 @@ public record ReceiptProperties(
             @Min(0) int maxRetries,
             @NotNull Duration retryBackoff,
             /** Ollama "think" flag for reasoning models; false = answer directly. */
-            boolean think) {
+            boolean think,
+            /** Images are scaled so their longest side is at most this many pixels. */
+            @Min(256) int maxImageDimension,
+            /** Ollama num_ctx: must fit the image tokens plus prompt and answer. */
+            @Min(2048) int contextLength) {
     }
 }

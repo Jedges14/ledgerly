@@ -41,7 +41,7 @@ class ReceiptServiceTest {
         storage = mock(StorageService.class);
         events = mock(ApplicationEventPublisher.class);
         ReceiptProperties props = new ReceiptProperties("fake", "/tmp", 3,
-                new ReceiptProperties.Ollama("http://x", "m", Duration.ofSeconds(1), 0, Duration.ZERO, false));
+                new ReceiptProperties.Ollama("http://x", "m", Duration.ofSeconds(1), 0, Duration.ZERO, false, 1600, 8192));
         service = new ReceiptService(receipts, storage, events, props, Clock.fixed(NOW, ZoneOffset.UTC));
         when(storage.store(anyLong(), any(), any())).thenReturn("5/key.png");
         when(receipts.save(any())).thenAnswer(inv -> {

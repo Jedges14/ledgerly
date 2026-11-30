@@ -55,3 +55,5 @@ ledgerly:
       max-retries: 2
       retry-backoff: 1s
       think: ${OLLAMA_THINK:false}
+      max-image-dimension: ${OLLAMA_MAX_IMAGE_DIMENSION:1600}
+      context-length: ${OLLAMA_CONTEXT_LENGTH:8192}
