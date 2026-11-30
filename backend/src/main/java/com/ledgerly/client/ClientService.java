@@ -2,8 +2,10 @@ package com.ledgerly.client;
 
 import com.ledgerly.client.dto.ClientRequest;
 import com.ledgerly.client.dto.ClientResponse;
+import com.ledgerly.common.ConflictException;
 import com.ledgerly.common.NotFoundException;
 import com.ledgerly.common.PageResponse;
+import com.ledgerly.invoice.InvoiceRepository;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.data.domain.PageRequest;
@@ -17,10 +19,12 @@ public class ClientService {
     static final int MAX_PAGE_SIZE = 100;
 
     private final ClientRepository clients;
+    private final InvoiceRepository invoices;
     private final Clock clock;
 
-    public ClientService(ClientRepository clients, Clock clock) {
+    public ClientService(ClientRepository clients, InvoiceRepository invoices, Clock clock) {
         this.clients = clients;
+        this.invoices = invoices;
         this.clock = clock;
     }
 
@@ -52,7 +56,11 @@ public class ClientService {
 
     @Transactional
     public void delete(Long userId, Long id) {
-        clients.delete(findOwned(userId, id));
+        Client client = findOwned(userId, id);
+        if (invoices.existsByClientId(client.getId())) {
+            throw new ConflictException("This client has invoices and cannot be deleted");
+        }
+        clients.delete(client);
     }
 
     /** Returns the client only if it belongs to the user; otherwise 404 (never reveal that it exists). */

@@ -35,3 +35,7 @@ body {
   margin: 0;
   background-color: var(--bg);
 }
+
+a {
+  color: var(--primary);
+}

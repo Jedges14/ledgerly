@@ -18,6 +18,7 @@ export function Layout() {
         </Link>
         {user && (
           <nav aria-label="Main">
+            <NavLink to="/invoices">Invoices</NavLink>
             <NavLink to="/clients">Clients</NavLink>
           </nav>
         )}

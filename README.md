@@ -1,20 +1,61 @@
 # Ledgerly
 
-Invoice and expense tracking for freelancers and small businesses: a React + TypeScript frontend,
-a layered Spring Boot API and PostgreSQL. Receipt parsing with an LLM comes in a later sprint.
-See [SPEC.md](SPEC.md) for scope and milestones, and [docs/backlog.md](docs/backlog.md) for the
-next sprint's stories.
+Invoicing for freelancers and small businesses: a React + TypeScript frontend, a layered
+Spring Boot REST API, and PostgreSQL. See [SPEC.md](SPEC.md) for scope and milestones.
 
-**Status:** Sprint 0 (foundation). The app currently shows the API health check.
+**Status:** Sprints 0–2 done (auth, clients, invoices). Expenses, LLM receipt parsing, the
+dashboard and deployment are next (Sprints 3–4). Measured test and coverage numbers are in
+[RESULTS.md](RESULTS.md).
+
+## Features
+
+- **Accounts:** register and log in with email + password (BCrypt), JWT access tokens, protected
+  routes. Token storage trade-offs: [ADR 0001](docs/adr/0001-auth-token-storage.md).
+- **Clients:** create, list, edit and delete. Clients that have invoices can't be deleted.
+- **Invoices:** line items with automatically calculated subtotal, tax and total (`BigDecimal`,
+  scale 2, half-up rounding; computed, not stored). Status lifecycle
+  `DRAFT → SENT → PAID / OVERDUE → PAID` enforced by a small state machine (illegal transitions
+  return 409). Drafts can be edited or deleted. List filters by status and client with
+  pagination. Per-user invoice numbers (`INV-00001`).
+- **Data isolation:** every query is scoped to the signed-in user; another user's records return
+  404 (covered by integration tests).
+- **Errors:** RFC 7807 problem details with per-field validation messages; no stack traces.
+
+## Architecture
+
+```
+React SPA ──HTTP/JSON (Bearer JWT)──► Spring Boot API ──JPA/Flyway──► PostgreSQL 16
+```
+
+Backend packages are organized by feature, layered inside (controller → service → repository),
+with DTOs as Java records:
+
+| Package     | Contents                                                                  |
+|-------------|---------------------------------------------------------------------------|
+| `auth`      | `AuthController`, `AuthService`, `JwtService`, `SecurityConfig`           |
+| `user`      | `User` entity and repository                                              |
+| `client`    | Clients CRUD                                                              |
+| `invoice`   | `Invoice`, `LineItem`, `InvoiceStatus` (state machine), `InvoiceCalculator` |
+| `common`    | `GlobalExceptionHandler` (problem details), pagination, OpenAPI config    |
+| `health`    | `GET /api/v1/health` (API + database status)                              |
+
+### API (all under `/api/v1`, OpenAPI UI at `/swagger-ui`)
+
+```
+POST /auth/register   POST /auth/login   GET /auth/me
+GET|POST /clients     GET|PUT|DELETE /clients/{id}
+GET|POST /invoices    GET|PUT|DELETE /invoices/{id}   POST /invoices/{id}/status
+GET /health
+```
 
 ## Repository layout
 
-| Path        | What                                                                   |
-|-------------|------------------------------------------------------------------------|
-| `backend/`  | Spring Boot 4.2, Java 21, Maven wrapper, Flyway, JPA, springdoc-openapi |
-| `frontend/` | React 19, TypeScript, Vite, ESLint, Prettier, Vitest                    |
-| `eval/`     | Evaluation harnesses (receipt extraction, Sprint 3)                     |
-| `docs/`     | Backlog, sprint reviews, decision records                               |
+| Path        | What                                                                        |
+|-------------|-----------------------------------------------------------------------------|
+| `backend/`  | Spring Boot 4.2, Java 21, Maven wrapper, Spring Security, Flyway, JPA       |
+| `frontend/` | React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form + Zod |
+| `eval/`     | Evaluation harnesses (receipt extraction, Sprint 3)                         |
+| `docs/`     | Backlog, sprint reviews, architecture decision records                     |
 
 ## Prerequisites
 
@@ -24,11 +65,11 @@ next sprint's stories.
 
 ## Run locally
 
-1. Optional: copy the env template. The defaults already match `docker-compose.yml`, so this is
-   only needed to change ports or credentials.
+1. Copy the env template and set a JWT secret (the API refuses to start without one):
 
    ```bash
    cp .env.example .env
+   # then replace JWT_SECRET with a random value, e.g. the output of: openssl rand -base64 48
    ```
 
 2. Start PostgreSQL 16 (host port **5434**):
@@ -37,7 +78,7 @@ next sprint's stories.
    docker compose up -d
    ```
 
-3. Start the API on http://localhost:8080:
+3. Start the API on http://localhost:8080 (it reads `../.env`; Flyway creates the schema):
 
    ```bash
    cd backend
@@ -52,8 +93,8 @@ next sprint's stories.
    npm run dev
    ```
 
-Open http://localhost:5173. The page calls `GET /api/v1/health` (the Vite dev server proxies
-`/api` to the backend) and shows the API and database status.
+Open http://localhost:5173, create an account, add a client and create an invoice.
+The Vite dev server proxies `/api` to the backend. `/status` shows the API health check.
 
 Useful URLs while the backend runs:
 
@@ -61,45 +102,53 @@ Useful URLs while the backend runs:
 - OpenAPI UI: http://localhost:8080/swagger-ui
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
 
-To point the dev proxy at a different backend, set `VITE_API_PROXY_TARGET` (default
-`http://localhost:8080`) before `npm run dev`.
-
 ## Tests and checks
 
 ```bash
-# Backend: unit + WebMvc + Testcontainers integration tests (needs Docker) + JaCoCo report
+# Backend: unit + Testcontainers (real Postgres 16) integration tests + JaCoCo report (needs Docker)
 cd backend && ./mvnw verify          # report: backend/target/site/jacoco/index.html
 
-# Frontend
+# Frontend: Vitest + Testing Library + MSW
 cd frontend
 npm run lint
 npm run format:check
-npm test                             # or: npm run coverage
+npm run coverage                     # or: npm test
 npm run build
+
+# End-to-end (Playwright, Chromium): needs Postgres + the backend running (steps 2–3 above)
+cd frontend
+npx playwright install chromium      # first time only
+npm run e2e                          # starts the Vite dev server itself
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the same checks for both apps on every push to
-`main` and every pull request.
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs on every push to `main`, `feat/**`,
+`fix/**` and on pull requests: backend (`./mvnw verify`), frontend (lint, format, coverage,
+build) and end-to-end (backend jar + Postgres service container + Playwright).
 
 ## Configuration
 
-| Variable              | Default                                       | Used by        |
-|-----------------------|-----------------------------------------------|----------------|
-| `POSTGRES_DB`         | `ledgerly`                                    | docker compose |
-| `POSTGRES_USER`       | `ledgerly`                                    | docker compose |
-| `POSTGRES_PASSWORD`   | `ledgerly`                                    | docker compose |
-| `POSTGRES_HOST_PORT`  | `5434`                                        | docker compose |
-| `DB_URL`              | `jdbc:postgresql://localhost:5434/ledgerly`   | backend        |
-| `DB_USERNAME`         | `ledgerly`                                    | backend        |
-| `DB_PASSWORD`         | `ledgerly`                                    | backend        |
-| `SERVER_PORT`         | `8080`                                        | backend        |
+| Variable                | Default                                     | Used by        |
+|-------------------------|---------------------------------------------|----------------|
+| `POSTGRES_DB`           | `ledgerly`                                  | docker compose |
+| `POSTGRES_USER`         | `ledgerly`                                  | docker compose |
+| `POSTGRES_PASSWORD`     | `ledgerly`                                  | docker compose |
+| `POSTGRES_HOST_PORT`    | `5434`                                      | docker compose |
+| `DB_URL`                | `jdbc:postgresql://localhost:5434/ledgerly` | backend        |
+| `DB_USERNAME`           | `ledgerly`                                  | backend        |
+| `DB_PASSWORD`           | `ledgerly`                                  | backend        |
+| `SERVER_PORT`           | `8080`                                      | backend        |
+| `JWT_SECRET`            | none (required, ≥ 32 characters)            | backend        |
+| `JWT_ACCESS_TOKEN_TTL`  | `60m`                                       | backend        |
+| `FRONTEND_ORIGIN`       | `http://localhost:5173` (CORS)              | backend        |
 | `VITE_API_PROXY_TARGET` | `http://localhost:8080`                     | frontend (dev) |
+| `VITE_API_BASE_URL`     | empty (same origin)                         | frontend build |
 
-The backend also reads the repo-root `.env` when started from `backend/`. Never commit `.env`;
+The backend reads the repo-root `.env` when started from `backend/`. Never commit `.env`;
 only `.env.example` (placeholders) is tracked.
 
 ## Notes on versions
 
 SPEC originally named Spring Boot 3 and React 18. The project uses Spring Boot 4.2 because the
 3.x line lost free OSS support on 2026-06-30, and React 19 because it is the current major.
-TypeScript is pinned to 6.0.x because `typescript-eslint` does not yet support TypeScript 7.
+TypeScript is pinned to 6.0.x because `typescript-eslint` does not yet support TypeScript 7, and
+React Router to 7.x because 8.x requires Node 22.22+.
