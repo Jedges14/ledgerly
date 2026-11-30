@@ -3,6 +3,58 @@
 Every number here comes from a command run in this repo. Each entry records the command, the date
 and the git commit it was measured on.
 
+## 2026-11-29, commit `efe30a7` (end of Sprint 3)
+
+Same environment as below.
+
+### Backend
+
+Command: `cd backend && ./mvnw -B verify` (counts from `target/surefire-reports`, coverage from
+`target/site/jacoco/jacoco.csv`).
+
+| Metric                         | Value                                                   |
+|--------------------------------|---------------------------------------------------------|
+| Test classes / tests           | 20 / **167** (0 failures, 0 errors, 0 skipped)          |
+| Integration tests (real PostgreSQL 16 via Testcontainers) | 32 of the 167            |
+| Line coverage, whole backend   | **95.7%** (795 / 831)                                   |
+| Branch coverage, whole backend | 90.7% (165 / 182)                                       |
+| Line coverage by package       | `invoice/` 98.9% · `expense/` 98.8% · `receipt/` 93.7%  |
+
+No test calls a real model: receipt tests use `FakeReceiptExtractor`, and the Ollama adapter is
+tested against a mocked HTTP server.
+
+### Frontend
+
+Command: `cd frontend && npm run coverage`
+
+| Metric        | Value                         |
+|---------------|-------------------------------|
+| Test files / tests | 11 / **61** passed       |
+| Line coverage | 96.27% · branch 89.72%        |
+
+### End-to-end
+
+Command: `cd frontend && npm run e2e` (Playwright 1.65.1, Chromium; backend with the fake extractor).
+Run on commit `7b642bf`, which has the same application code as `efe30a7` (later commits changed
+only docs and the eval harness).
+
+| Test                                                  | Result |
+|-------------------------------------------------------|--------|
+| register → create client → reload                     | passed |
+| create invoice → mark Sent → mark Paid                | passed |
+| scan receipt → review pre-filled expense → save       | passed |
+
+### API size
+
+Command: `grep -rhoE "@(Get|Post|Put|Delete)Mapping" backend/src/main/java | wc -l` → **23 REST
+endpoints** (auth 3, clients 5, invoices 6, expenses 5 + categories 1, receipts 2, health 1).
+
+### Receipt extraction accuracy (SROIE)
+
+**Not measured yet.** The harness (`eval/receipts`) is built and smoke-tested against the fake
+extractor, but the real run needs the local model (`qwen3-vl:4b`, ~3.3 GB) and the SROIE sample
+downloaded. No accuracy number is claimed until that run is recorded here.
+
 ## 2026-11-29, commit `4cffb85` (end of Sprint 2)
 
 Environment: Windows 11, Java 21.0.5 (Temurin), Node 22.16, Docker Desktop (Postgres 16 via
