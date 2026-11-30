@@ -175,6 +175,9 @@ Playwright, with the fake extractor).
 | `RECEIPT_DAILY_LIMIT`   | `50` uploads per user per UTC day           | backend        |
 | `OLLAMA_BASE_URL`       | `http://localhost:11434`                    | backend        |
 | `OLLAMA_MODEL`          | `qwen3-vl:4b`                               | backend        |
+| `OLLAMA_THINK`          | `false` (model's reasoning mode off)        | backend        |
+| `OLLAMA_MAX_IMAGE_DIMENSION` | `1600` px (longest side sent to the model) | backend   |
+| `OLLAMA_CONTEXT_LENGTH` | `8192` tokens                               | backend        |
 | `VITE_API_PROXY_TARGET` | `http://localhost:8080`                     | frontend (dev) |
 | `VITE_API_BASE_URL`     | empty (same origin)                         | frontend build |
 

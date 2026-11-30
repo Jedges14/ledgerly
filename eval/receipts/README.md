@@ -42,6 +42,16 @@ and total annotations). We use the cleaned copy in
 The report is written to `results/eval-<timestamp>.json` (git-ignored) with per-receipt
 predictions; copy the summary, command, date and commit into the repo's `RESULTS.md`.
 
+## Settings that mattered
+
+Found while bringing the real model up (all now defaults, each covered by a test):
+
+- **Thinking off** (`think: false`): `qwen3-vl:4b` reasons by default; one receipt took ~235 s on an
+  RTX 4060 with thinking on and ~9 s with it off.
+- **Downscale images** to 1600 px on the longest side: a 2481×3508 scan filled the default
+  4096-token context with image tokens, so the model returned nothing (or HTTP 400).
+- **Context window** `num_ctx` 8192.
+
 ## Metrics
 
 | Field  | Counted correct when                                                              |
