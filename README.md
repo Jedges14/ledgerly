@@ -3,8 +3,8 @@
 Invoicing for freelancers and small businesses: a React + TypeScript frontend, a layered
 Spring Boot REST API, and PostgreSQL. See [SPEC.md](SPEC.md) for scope and milestones.
 
-**Status:** Sprints 0–2 done (auth, clients, invoices). Expenses, LLM receipt parsing, the
-dashboard and deployment are next (Sprints 3–4). Measured test and coverage numbers are in
+**Status:** Sprints 0–3 done (auth, clients, invoices, expenses, receipt extraction). The dashboard
+and deployment are next (Sprint 4). Measured test and coverage numbers are in
 [RESULTS.md](RESULTS.md).
 
 ## Features
@@ -17,6 +17,16 @@ dashboard and deployment are next (Sprints 3–4). Measured test and coverage nu
   `DRAFT → SENT → PAID / OVERDUE → PAID` enforced by a small state machine (illegal transitions
   return 409). Drafts can be edited or deleted. List filters by status and client with
   pagination. Per-user invoice numbers (`INV-00001`).
+- **Expenses:** create, list, edit and delete, filtered by category and date range.
+- **Receipt scanning:** upload a JPEG, PNG or PDF receipt (type checked from file content, ≤ 10 MB,
+  per-user daily cap). Extraction runs asynchronously behind a provider-agnostic `ReceiptExtractor`
+  interface; the frontend polls and opens a **pre-filled expense form the user reviews before
+  saving** (never auto-saved). Model output is validated field by field; anything invalid becomes
+  `FAILED` with a reason and the user fills the form manually.
+  - `FakeReceiptExtractor` (default; used in all tests and CI, no model calls)
+  - `OllamaReceiptExtractor`: a **free local open-weight vision model** (default `qwen3-vl:4b`) via
+    Ollama with a JSON schema, temperature 0, timeout and retries. No paid API.
+  - Evaluation harness on the SROIE receipt dataset: [eval/receipts](eval/receipts/README.md).
 - **Data isolation:** every query is scoped to the signed-in user; another user's records return
   404 (covered by integration tests).
 - **Errors:** RFC 7807 problem details with per-field validation messages; no stack traces.
@@ -25,6 +35,9 @@ dashboard and deployment are next (Sprints 3–4). Measured test and coverage nu
 
 ```
 React SPA ──HTTP/JSON (Bearer JWT)──► Spring Boot API ──JPA/Flyway──► PostgreSQL 16
+                                          │
+                                          ├──► local file storage (receipt images)
+                                          └──► ReceiptExtractor (async): fake, or Ollama (local vision model)
 ```
 
 Backend packages are organized by feature, layered inside (controller → service → repository),
@@ -36,6 +49,8 @@ with DTOs as Java records:
 | `user`      | `User` entity and repository                                              |
 | `client`    | Clients CRUD                                                              |
 | `invoice`   | `Invoice`, `LineItem`, `InvoiceStatus` (state machine), `InvoiceCalculator` |
+| `expense`   | Expenses CRUD, seeded categories                                          |
+| `receipt`   | Upload, `StorageService`, `ReceiptExtractor` (fake / Ollama), async worker, `ReceiptJsonParser` |
 | `common`    | `GlobalExceptionHandler` (problem details), pagination, OpenAPI config    |
 | `health`    | `GET /api/v1/health` (API + database status)                              |
 
@@ -45,6 +60,8 @@ with DTOs as Java records:
 POST /auth/register   POST /auth/login   GET /auth/me
 GET|POST /clients     GET|PUT|DELETE /clients/{id}
 GET|POST /invoices    GET|PUT|DELETE /invoices/{id}   POST /invoices/{id}/status
+GET|POST /expenses    GET|PUT|DELETE /expenses/{id}   GET /expense-categories
+POST /receipts (multipart) → 202   GET /receipts/{id}
 GET /health
 ```
 
@@ -94,6 +111,18 @@ GET /health
    ```
 
 Open http://localhost:5173, create an account, add a client and create an invoice.
+
+### Real receipt extraction (optional, free)
+
+By default receipts are read by `FakeReceiptExtractor`, which returns obviously fake values. To use
+a real local model, install [Ollama](https://ollama.com), then:
+
+```bash
+ollama pull qwen3-vl:4b          # ~3.3 GB, runs on CPU (slow) or GPU
+# in .env:  RECEIPT_EXTRACTOR=ollama
+```
+
+Restart the backend. Any Ollama vision model works via `OLLAMA_MODEL`.
 The Vite dev server proxies `/api` to the backend. `/status` shows the API health check.
 
 Useful URLs while the backend runs:
@@ -121,9 +150,10 @@ npx playwright install chromium      # first time only
 npm run e2e                          # starts the Vite dev server itself
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs three jobs on every push to `main`, `feat/**`,
+GitHub Actions (`.github/workflows/ci.yml`) runs four jobs on every push to `main`, `feat/**`,
 `fix/**` and on pull requests: backend (`./mvnw verify`), frontend (lint, format, coverage,
-build) and end-to-end (backend jar + Postgres service container + Playwright).
+build), eval harness unit tests, and end-to-end (backend jar + Postgres service container +
+Playwright, with the fake extractor).
 
 ## Configuration
 
@@ -140,6 +170,11 @@ build) and end-to-end (backend jar + Postgres service container + Playwright).
 | `JWT_SECRET`            | none (required, ≥ 32 characters)            | backend        |
 | `JWT_ACCESS_TOKEN_TTL`  | `60m`                                       | backend        |
 | `FRONTEND_ORIGIN`       | `http://localhost:5173` (CORS)              | backend        |
+| `RECEIPT_EXTRACTOR`     | `fake` (or `ollama`)                        | backend        |
+| `RECEIPT_STORAGE_DIR`   | `../data/receipts` (git-ignored)            | backend        |
+| `RECEIPT_DAILY_LIMIT`   | `50` uploads per user per UTC day           | backend        |
+| `OLLAMA_BASE_URL`       | `http://localhost:11434`                    | backend        |
+| `OLLAMA_MODEL`          | `qwen3-vl:4b`                               | backend        |
 | `VITE_API_PROXY_TARGET` | `http://localhost:8080`                     | frontend (dev) |
 | `VITE_API_BASE_URL`     | empty (same origin)                         | frontend build |
 
