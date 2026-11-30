@@ -50,9 +50,13 @@ public class OllamaReceiptExtractor implements ReceiptExtractor {
     private final ReceiptProperties.Ollama config;
     private final Clock clock;
 
+    /**
+     * Builds its own RestClient: Spring Boot 4 only auto-configures {@code RestClient.Builder} when the
+     * separate restclient starter is present, and this adapter needs nothing beyond a base URL and timeouts.
+     */
     @org.springframework.beans.factory.annotation.Autowired
-    public OllamaReceiptExtractor(RestClient.Builder builder, ReceiptProperties properties, Clock clock) {
-        this(builder.baseUrl(properties.ollama().baseUrl())
+    public OllamaReceiptExtractor(ReceiptProperties properties, Clock clock) {
+        this(RestClient.builder().baseUrl(properties.ollama().baseUrl())
                 .requestFactory(requestFactory(properties.ollama()))
                 .build(), properties.ollama(), clock);
     }
