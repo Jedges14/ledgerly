@@ -82,36 +82,38 @@ export function InvoicesPage() {
 
       {invoices.data && invoices.data.content.length > 0 && (
         <>
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Number</th>
-                <th scope="col">Client</th>
-                <th scope="col">Issued</th>
-                <th scope="col">Due</th>
-                <th scope="col">Status</th>
-                <th scope="col" className="num">
-                  Total
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.data.content.map((inv) => (
-                <tr key={inv.id}>
-                  <td>
-                    <Link to={`/invoices/${inv.id}`}>{inv.number}</Link>
-                  </td>
-                  <td>{inv.clientName}</td>
-                  <td>{inv.issueDate}</td>
-                  <td>{inv.dueDate}</td>
-                  <td>
-                    <StatusBadge status={inv.status} />
-                  </td>
-                  <td className="num">{formatMoney(inv.total)}</td>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">Number</th>
+                  <th scope="col">Client</th>
+                  <th scope="col">Issued</th>
+                  <th scope="col">Due</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" className="num">
+                    Total
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {invoices.data.content.map((inv) => (
+                  <tr key={inv.id}>
+                    <td>
+                      <Link to={`/invoices/${inv.id}`}>{inv.number}</Link>
+                    </td>
+                    <td>{inv.clientName}</td>
+                    <td>{inv.issueDate}</td>
+                    <td>{inv.dueDate}</td>
+                    <td>
+                      <StatusBadge status={inv.status} />
+                    </td>
+                    <td className="num">{formatMoney(inv.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {invoices.data.totalPages > 1 && (
             <nav className="pagination" aria-label="Pagination">
               <button

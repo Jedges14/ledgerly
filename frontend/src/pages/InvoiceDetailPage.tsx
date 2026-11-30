@@ -99,32 +99,34 @@ export function InvoiceDetailPage() {
         <dd>{inv.dueDate}</dd>
       </dl>
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th scope="col">Description</th>
-            <th scope="col" className="num">
-              Qty
-            </th>
-            <th scope="col" className="num">
-              Unit price
-            </th>
-            <th scope="col" className="num">
-              Amount
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {inv.lineItems.map((line) => (
-            <tr key={line.id}>
-              <td>{line.description}</td>
-              <td className="num">{line.quantity}</td>
-              <td className="num">{formatMoney(line.unitPrice)}</td>
-              <td className="num">{formatMoney(line.lineTotal)}</td>
+      <div className="table-scroll">
+        <table className="table">
+          <thead>
+            <tr>
+              <th scope="col">Description</th>
+              <th scope="col" className="num">
+                Qty
+              </th>
+              <th scope="col" className="num">
+                Unit price
+              </th>
+              <th scope="col" className="num">
+                Amount
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {inv.lineItems.map((line) => (
+              <tr key={line.id}>
+                <td>{line.description}</td>
+                <td className="num">{line.quantity}</td>
+                <td className="num">{formatMoney(line.unitPrice)}</td>
+                <td className="num">{formatMoney(line.lineTotal)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <dl className="totals" aria-label="Totals">
         <dt>Subtotal</dt>
