@@ -33,3 +33,9 @@ springdoc:
 
 ledgerly:
   version: "@project.version@"
+  jwt:
+    # Required. The app refuses to start if JWT_SECRET is missing or shorter than 32 characters.
+    secret: ${JWT_SECRET:}
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:60m}
+  cors:
+    allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
