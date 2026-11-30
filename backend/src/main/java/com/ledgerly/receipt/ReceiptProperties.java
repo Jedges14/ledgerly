@@ -23,6 +23,8 @@ public record ReceiptProperties(
             @NotBlank String model,
             @NotNull Duration timeout,
             @Min(0) int maxRetries,
-            @NotNull Duration retryBackoff) {
+            @NotNull Duration retryBackoff,
+            /** Ollama "think" flag for reasoning models; false = answer directly. */
+            boolean think) {
     }
 }

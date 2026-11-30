@@ -81,6 +81,9 @@ public class OllamaReceiptExtractor implements ReceiptExtractor {
         Map<String, Object> body = Map.of(
                 "model", config.model(),
                 "stream", false,
+                // Reasoning ("thinking") models spend minutes on hidden reasoning before a short JSON answer;
+                // for structured extraction it is off by default (configurable).
+                "think", config.think(),
                 "format", SCHEMA,
                 "options", Map.of("temperature", 0),
                 "messages", List.of(Map.of(

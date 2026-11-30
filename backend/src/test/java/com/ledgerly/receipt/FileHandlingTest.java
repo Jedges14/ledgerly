@@ -52,7 +52,7 @@ class FileHandlingTest {
 
     private static ReceiptProperties props(Path dir) {
         return new ReceiptProperties("fake", dir.toString(), 50,
-                new ReceiptProperties.Ollama("http://x", "m", Duration.ofSeconds(1), 0, Duration.ZERO));
+                new ReceiptProperties.Ollama("http://x", "m", Duration.ofSeconds(1), 0, Duration.ZERO, false));
     }
 
     @Test

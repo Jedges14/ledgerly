@@ -54,3 +54,4 @@ ledgerly:
       timeout: ${OLLAMA_TIMEOUT:120s}
       max-retries: 2
       retry-backoff: 1s
+      think: ${OLLAMA_THINK:false}

@@ -41,7 +41,7 @@ class OllamaReceiptExtractorTest {
         server = MockRestServiceServer.bindTo(builder).build();
         ReceiptProperties.Ollama config =
                 new ReceiptProperties.Ollama("http://ollama.test", "qwen3-vl:4b", Duration.ofSeconds(5), 2,
-                        Duration.ofMillis(1));
+                        Duration.ofMillis(1), false);
         extractor = new OllamaReceiptExtractor(builder.build(), config, CLOCK);
     }
 
@@ -61,6 +61,7 @@ class OllamaReceiptExtractorTest {
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(jsonPath("$.model").value("qwen3-vl:4b"))
                 .andExpect(jsonPath("$.stream").value(false))
+                .andExpect(jsonPath("$.think").value(false))
                 .andExpect(jsonPath("$.options.temperature").value(0))
                 .andExpect(jsonPath("$.format.required", Matchers.hasItems("vendor", "date", "total")))
                 .andExpect(jsonPath("$.messages[0].role").value("user"))
