@@ -18,4 +18,6 @@ export const authApi = {
   login: (input: LoginInput) =>
     api<AuthResponse>('/api/v1/auth/login', { method: 'POST', body: input }),
   me: () => api<User>('/api/v1/auth/me'),
+  google: (idToken: string) =>
+    api<AuthResponse>('/api/v1/auth/google', { method: 'POST', body: { idToken } }),
 };

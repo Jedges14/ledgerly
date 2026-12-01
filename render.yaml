@@ -30,6 +30,14 @@ services:
         sync: false
       - key: RECEIPT_EXTRACTOR      # no GPU/Ollama in the cloud: the demo uses the fake extractor
         value: fake
+      - key: FIREBASE_PROJECT_ID    # "Continue with Google" (blank = off)
+        sync: false
+      - key: AGENT_BASE_URL         # AI agent: e.g. https://api.groq.com/openai/v1 (blank = off)
+        sync: false
+      - key: AGENT_MODEL            # e.g. openai/gpt-oss-120b
+        sync: false
+      - key: AGENT_API_KEY
+        sync: false
       - key: JAVA_TOOL_OPTIONS      # fit the JVM into 512 MB
         value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
 
@@ -43,6 +51,14 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_BASE_URL      # the API's URL, e.g. https://ledgerly-api.onrender.com
+        sync: false
+      - key: VITE_FIREBASE_API_KEY  # Firebase web config (public values) for "Continue with Google"
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
         sync: false
       - key: NODE_VERSION
         value: "22"

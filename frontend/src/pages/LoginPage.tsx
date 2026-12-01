@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { useAuth } from '../auth/useAuth';
 import { FormField } from '../components/FormField';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { PasswordField } from '../components/PasswordField';
 import { applyServerErrors } from '../components/applyServerErrors';
 
@@ -42,6 +43,7 @@ export function LoginPage() {
   return (
     <section className="auth-card">
       <h1>Log in</h1>
+      <GoogleSignInButton />
       <form onSubmit={onSubmit} noValidate>
         {formError && (
           <p role="alert" className="form-error">

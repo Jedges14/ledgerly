@@ -19,6 +19,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@firebase/app": "0.16.7",
+    "@firebase/auth": "1.13.11",
     "@hookform/resolvers": "7.0.10",
     "@tanstack/react-query": "5.108.4",
     "react": "19.3.1",
