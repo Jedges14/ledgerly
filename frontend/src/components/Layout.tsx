@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
 import { ThemeToggle } from './ThemeToggle';
@@ -42,7 +43,9 @@ export function Layout() {
         )}
       </header>
       <main className="app">
-        <Outlet />
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );
