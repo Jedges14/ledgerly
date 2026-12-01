@@ -3,6 +3,24 @@
 Every number here comes from a command run in this repo. Each entry records the command, the date
 and the git commit it was measured on.
 
+## 2026-11-30, commit `c27f8a3` (end of Sprint 4: dashboard, demo seed, Docker, deploy config)
+
+Same environment as the entries below. All jobs green in GitHub Actions on this commit (CI run
+46576319481: backend, frontend, eval harness, Docker image build, end-to-end).
+
+| Metric                                   | Command                         | Value |
+|------------------------------------------|---------------------------------|-------|
+| Backend tests                            | `cd backend && ./mvnw -B verify` | **183** passed (25 classes; 0 failures/errors/skipped) |
+| …of which boot the app on real PostgreSQL 16 (Testcontainers) | same | 39 |
+| Backend line / branch coverage (JaCoCo)  | same                            | **96.6%** (919/951) / 90.2% (184/204); `dashboard/` 100% |
+| Frontend tests                           | `cd frontend && npm run coverage` | **66** passed (12 files) |
+| Frontend line / branch coverage (V8)     | same                            | 95.79% / 89.74% |
+| End-to-end (Playwright, Chromium)        | `npm run e2e` (CI, production build) | 3 passed; invoice test also passed 6/6 locally with `--repeat-each=6 --workers=3` |
+| Deployed-site smoke test                 | `npx playwright test -c playwright.smoke.config.ts` | 1 passed against the local stack (no public deploy yet) |
+| Tests run in CI (backend + frontend + e2e) | sum of the above              | **252** |
+| REST endpoints                           | `grep -rhoE "@(Get\|Post\|Put\|Delete)Mapping" backend/src/main/java \| wc -l` | **24** |
+| Docker images                            | `docker build backend` / `docker build frontend` | backend 557 MB, frontend 102 MB; full stack verified with `docker compose --profile full up` (health, SPA deep links, CORS, demo login, non-root uid 10001) |
+
 ## 2026-11-30: receipt extraction accuracy on SROIE (eval commit `7efa3cc`)
 
 Environment: Windows 11, NVIDIA RTX 4060 Laptop GPU (8 GB), Ollama 0.40.19, model `qwen3-vl:4b`
