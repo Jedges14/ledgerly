@@ -3,10 +3,13 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { HealthStatus } from './components/HealthStatus';
 import { Layout } from './components/Layout';
 import { ClientsPage } from './pages/ClientsPage';
+import { ExpenseFormPage } from './pages/ExpenseFormPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
 import { InvoiceFormPage } from './pages/InvoiceFormPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
+import { ReceiptUploadPage } from './pages/ReceiptUploadPage';
 import { RegisterPage } from './pages/RegisterPage';
 import './App.css';
 
@@ -55,6 +58,38 @@ export default function App() {
           element={
             <ProtectedRoute>
               <InvoiceFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="expenses"
+          element={
+            <ProtectedRoute>
+              <ExpensesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="expenses/new"
+          element={
+            <ProtectedRoute>
+              <ExpenseFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="expenses/scan"
+          element={
+            <ProtectedRoute>
+              <ReceiptUploadPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="expenses/:id/edit"
+          element={
+            <ProtectedRoute>
+              <ExpenseFormPage />
             </ProtectedRoute>
           }
         />

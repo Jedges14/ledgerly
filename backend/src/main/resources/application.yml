@@ -15,6 +15,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 server:
   port: ${SERVER_PORT:8080}
@@ -39,3 +43,17 @@ ledgerly:
     access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:60m}
   cors:
     allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
+  receipts:
+    # "fake" (default: no model calls) or "ollama" (free local vision model, see README).
+    extractor: ${RECEIPT_EXTRACTOR:fake}
+    storage-dir: ${RECEIPT_STORAGE_DIR:../data/receipts}
+    daily-limit-per-user: ${RECEIPT_DAILY_LIMIT:50}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:qwen3-vl:4b}
+      timeout: ${OLLAMA_TIMEOUT:120s}
+      max-retries: 2
+      retry-backoff: 1s
+      think: ${OLLAMA_THINK:false}
+      max-image-dimension: ${OLLAMA_MAX_IMAGE_DIMENSION:1600}
+      context-length: ${OLLAMA_CONTEXT_LENGTH:8192}

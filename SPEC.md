@@ -92,6 +92,8 @@ invoice_line_items(id, invoice_id FK ON DELETE CASCADE, description, quantity, u
 expense_categories(id, name)  -- seeded
 expenses(id, user_id FK, category_id FK, vendor, amount, expense_date, notes, receipt_id FK NULL, created_at)
 receipts(id, user_id FK, storage_key, content_type, status [PENDING|EXTRACTED|FAILED], extracted_json JSONB, model, latency_ms, created_at)
+  -- implemented (2026-11-29) with typed columns extracted_vendor/date/total/currency/confidence + raw_output TEXT
+  -- instead of extracted_json JSONB: simpler, type-checked, and avoids Hibernate JSON mapping with Jackson 3
 ```
 Totals are computed, not stored (or stored and verified by tests, but pick one and document it).
 

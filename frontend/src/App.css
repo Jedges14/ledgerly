@@ -413,3 +413,14 @@ a.button.secondary {
 .table-scroll .table {
   margin-bottom: 0;
 }
+
+.banner {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+}
+
+.filters input {
+  font: inherit;
+}
