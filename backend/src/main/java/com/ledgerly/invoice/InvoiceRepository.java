@@ -25,6 +25,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long>, JpaSpec
 
     boolean existsByUserIdAndNumber(Long userId, String number);
 
+    @EntityGraph(attributePaths = "client")
+    Optional<Invoice> findByUserIdAndNumberIgnoreCase(Long userId, String number);
+
     long countByUserId(Long userId);
 
     boolean existsByClientId(Long clientId);

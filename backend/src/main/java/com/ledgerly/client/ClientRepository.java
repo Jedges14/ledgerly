@@ -11,4 +11,6 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     Page<Client> findAllByUserId(Long userId, Pageable pageable);
 
     Optional<Client> findByIdAndUserId(Long id, Long userId);
+
+    Optional<Client> findFirstByUserIdAndNameIgnoreCase(Long userId, String name);
 }
