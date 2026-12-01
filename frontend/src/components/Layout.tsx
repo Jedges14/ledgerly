@@ -25,6 +25,7 @@ export function Layout() {
             <NavLink to="/invoices">Invoices</NavLink>
             <NavLink to="/expenses">Expenses</NavLink>
             <NavLink to="/clients">Clients</NavLink>
+            <NavLink to="/agents">Agents</NavLink>
           </nav>
         )}
         <div className="spacer" />

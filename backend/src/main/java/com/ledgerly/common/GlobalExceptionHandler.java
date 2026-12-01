@@ -62,6 +62,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(com.ledgerly.agent.AgentException.class)
+    ProblemDetail handleAgent(com.ledgerly.agent.AgentException ex) {
+        if (!ex.isUnavailable()) {
+            log.warn("AI provider error: {}", ex.getCause() == null ? "empty reply" : ex.getCause().getMessage());
+        }
+        HttpStatus status = ex.isUnavailable() ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.BAD_GATEWAY;
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, ex.getMessage());
+        problem.setTitle(ex.isUnavailable() ? "Agent unavailable" : "AI provider error");
+        return problem;
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     ProblemDetail handleTooManyRequests(TooManyRequestsException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
