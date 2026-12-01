@@ -1,0 +1,46 @@
+name: Deployed smoke test
+
+# Render deploys main after CI passes (autoDeployTrigger: checksPass in render.yaml). This workflow then
+# waits for the deployed API to be healthy and runs a read-only Playwright smoke test against the live site.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: >-
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+      && vars.LEDGERLY_WEB_URL != '' && vars.LEDGERLY_API_URL != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      SMOKE_BASE_URL: ${{ vars.LEDGERLY_WEB_URL }}
+      DEMO_EMAIL: ${{ vars.DEMO_EMAIL }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Wait for the deploy (API healthy, up to 15 min incl. cold start)
+        run: |
+          sleep 120
+          for i in $(seq 1 60); do
+            if curl -sf "${{ vars.LEDGERLY_API_URL }}/api/v1/health" | grep -q '"status":"UP"'; then exit 0; fi
+            sleep 15
+          done
+          echo "API never became healthy"; exit 1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test the live site
+        run: npx playwright test -c playwright.smoke.config.ts

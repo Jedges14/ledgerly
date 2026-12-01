@@ -68,6 +68,9 @@ public class Invoice {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "paid_at")
+    private Instant paidAt;
+
     protected Invoice() {
     }
 
@@ -105,6 +108,9 @@ public class Invoice {
         }
         this.status = target;
         this.updatedAt = now;
+        if (target == InvoiceStatus.PAID) {
+            this.paidAt = now;
+        }
     }
 
     public InvoiceCalculator.Totals totals() {
@@ -159,5 +165,9 @@ public class Invoice {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Instant getPaidAt() {
+        return paidAt;
     }
 }

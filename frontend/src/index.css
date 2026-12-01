@@ -7,6 +7,9 @@
   --primary: #1d5fd1;
   --danger: #b3261e;
   --success: #1f7a45;
+  --series-1: #2a78d6;
+  --grid: #e6e8eb;
+  --hover: rgba(0, 0, 0, 0.04);
   font-family:
     system-ui,
     -apple-system,
@@ -28,6 +31,9 @@
     --primary: #4c8dff;
     --danger: #ff6b61;
     --success: #4cc27f;
+    --series-1: #3987e5;
+    --grid: #2c3036;
+    --hover: rgba(255, 255, 255, 0.05);
   }
 }
 

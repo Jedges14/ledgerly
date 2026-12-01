@@ -25,7 +25,7 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/clients';
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
   if (user) return <Navigate to={from} replace />;
 
   const onSubmit = handleSubmit(async (values) => {

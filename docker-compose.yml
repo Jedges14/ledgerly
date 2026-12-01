@@ -18,5 +18,38 @@ services:
       timeout: 3s
       retries: 10
 
+  # Full stack in containers: docker compose --profile full up --build
+  # (Postgres alone, for local development, is just: docker compose up -d)
+  backend:
+    profiles: [full]
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ledgerly}
+      DB_USERNAME: ${POSTGRES_USER:-ledgerly}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ledgerly}
+      JWT_SECRET: ${JWT_SECRET:-}  # required by the backend; set it in .env
+      FRONTEND_ORIGIN: http://localhost:8081
+      DEMO_ENABLED: ${DEMO_ENABLED:-false}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@ledgerly.app}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ledgerly-receipts:/data/receipts
+
+  frontend:
+    profiles: [full]
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    depends_on: [backend]
+    ports:
+      - "8081:80"
+
 volumes:
   ledgerly-pgdata:
+  ledgerly-receipts:
