@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { dashboardApi } from '../api/dashboard';
 import { ExpensesByCategoryChart } from '../components/ExpensesByCategoryChart';
+import { SponsoredSlot } from '../components/SponsoredSlot';
 import { formatMoney } from '../lib/money';
 
 function currentMonth(): string {
@@ -108,6 +109,8 @@ export function DashboardPage() {
           )}
         </>
       )}
+
+      <SponsoredSlot />
     </section>
   );
 }
