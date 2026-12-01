@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 
 test('create an invoice, mark it sent, then paid', async ({ page }) => {
   const email = `e2e-inv-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  // Diagnostics for an intermittent CI failure: record navigations, console errors and API calls.
+  const events: string[] = [];
+  page.on('framenavigated', (f) => f === page.mainFrame() && events.push(`nav ${f.url()}`));
+  page.on('console', (m) => m.type() === 'error' && events.push(`console ${m.text()}`));
+  page.on('pageerror', (e) => events.push(`pageerror ${e.message}`));
+  page.on(
+    'response',
+    (r) => r.url().includes('/api/') && events.push(`api ${r.status()} ${r.url()}`),
+  );
+  const trail = () => events.slice(-25).join('\n');
 
   await page.goto('/register');
   await page.getByLabel('Business name').fill('E2E Invoicing');
@@ -19,7 +29,10 @@ test('create an invoice, mark it sent, then paid', async ({ page }) => {
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'Invoices' })
     .click();
+  await expect(page.getByRole('heading', { name: 'Invoices' }), trail()).toBeVisible();
   await page.getByRole('link', { name: 'New invoice' }).click();
+  await expect(page, `after clicking New invoice:\n${trail()}`).toHaveURL(/\/invoices\/new$/);
+  await expect(page.getByRole('heading', { name: 'New invoice' }), trail()).toBeVisible();
 
   await page.getByLabel('Client').selectOption({ label: 'Northwind Traders' });
   await page.getByLabel('Tax rate (%)').fill('8.25');
