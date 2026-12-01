@@ -43,6 +43,11 @@ ledgerly:
     access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:60m}
   cors:
     allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
+  demo:
+    # Seeds a demo account with sample data on startup when true (idempotent). Password comes from the env.
+    enabled: ${DEMO_ENABLED:false}
+    email: ${DEMO_EMAIL:demo@ledgerly.app}
+    password: ${DEMO_PASSWORD:}
   receipts:
     # "fake" (default: no model calls) or "ollama" (free local vision model, see README).
     extractor: ${RECEIPT_EXTRACTOR:fake}
