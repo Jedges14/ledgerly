@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/useAuth';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -27,9 +28,10 @@ export function Layout() {
           </nav>
         )}
         <div className="spacer" />
+        <ThemeToggle />
         {user ? (
           <>
-            <span className="muted">{user.businessName}</span>
+            <span className="muted business-name">{user.businessName}</span>
             <button type="button" className="secondary" onClick={onLogout}>
               Log out
             </button>
@@ -41,9 +43,6 @@ export function Layout() {
       <main className="app">
         <Outlet />
       </main>
-      <footer className="footer">
-        <Link to="/status">API status</Link>
-      </footer>
     </div>
   );
 }
