@@ -33,13 +33,15 @@ class AuthServiceTest {
     private JwtService jwtService;
     private final PasswordEncoder encoder = new BCryptPasswordEncoder(4); // low cost keeps tests fast
     private AuthService service;
+    private GoogleTokenVerifier google;
 
     @BeforeEach
     void setUp() {
         users = mock(UserRepository.class);
         jwtService = mock(JwtService.class);
         when(jwtService.issue(any())).thenReturn(new JwtService.IssuedToken("token", NOW.plusSeconds(3600)));
-        service = new AuthService(users, encoder, jwtService, Clock.fixed(NOW, ZoneOffset.UTC));
+        google = mock(GoogleTokenVerifier.class);
+        service = new AuthService(users, encoder, jwtService, Clock.fixed(NOW, ZoneOffset.UTC), google);
     }
 
     private static User withId(User user, long id) {
@@ -101,5 +103,54 @@ class AuthServiceTest {
         assertThatThrownBy(() -> service.login(new LoginRequest("nobody@example.com", "password123")))
                 .isInstanceOf(InvalidCredentialsException.class)
                 .hasMessage("Invalid email or password");
+    }
+
+    @Test
+    void googleSignInCreatesAPasswordlessAccountOnFirstUse() {
+        when(google.verify("tok")).thenReturn(new GoogleIdentity("uid-1", "New.Person@Gmail.com", true, "New Person"));
+        when(users.findByFirebaseUid("uid-1")).thenReturn(Optional.empty());
+        when(users.findByEmail("new.person@gmail.com")).thenReturn(Optional.empty());
+        when(users.saveAndFlush(any())).thenAnswer(inv -> withId(inv.getArgument(0), 9L));
+
+        AuthResponse response = service.google("tok");
+
+        ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
+        verify(users).saveAndFlush(saved.capture());
+        assertThat(saved.getValue().getEmail()).isEqualTo("new.person@gmail.com");
+        assertThat(saved.getValue().getPasswordHash()).isNull();
+        assertThat(saved.getValue().getFirebaseUid()).isEqualTo("uid-1");
+        assertThat(saved.getValue().getBusinessName()).isEqualTo("New Person");
+        assertThat(response.user().id()).isEqualTo(9L);
+    }
+
+    @Test
+    void googleSignInLinksAnExistingEmailAccount() {
+        User existing = withId(new User("owner@example.com", encoder.encode("password123"), "A", NOW), 3L);
+        when(google.verify("tok")).thenReturn(new GoogleIdentity("uid-2", "owner@example.com", true, null));
+        when(users.findByFirebaseUid("uid-2")).thenReturn(Optional.empty());
+        when(users.findByEmail("owner@example.com")).thenReturn(Optional.of(existing));
+        when(users.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        service.google("tok");
+
+        assertThat(existing.getFirebaseUid()).isEqualTo("uid-2");
+        assertThat(existing.getPasswordHash()).isNotNull();
+    }
+
+    @Test
+    void googleSignInRejectsUnverifiedEmails() {
+        when(google.verify("tok")).thenReturn(new GoogleIdentity("uid-3", "x@example.com", false, null));
+
+        assertThatThrownBy(() -> service.google("tok")).isInstanceOf(InvalidCredentialsException.class);
+        verify(users, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void passwordLoginFailsForGoogleOnlyAccounts() {
+        User googleOnly = withId(new User("g@example.com", null, "G", NOW), 4L);
+        when(users.findByEmail("g@example.com")).thenReturn(Optional.of(googleOnly));
+
+        assertThatThrownBy(() -> service.login(new LoginRequest("g@example.com", "anything123")))
+                .isInstanceOf(InvalidCredentialsException.class);
     }
 }

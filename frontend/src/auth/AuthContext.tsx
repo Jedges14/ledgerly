@@ -11,6 +11,8 @@ export interface AuthState {
   loading: boolean;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
+  /** Exchanges a Google (Firebase) ID token for a Ledgerly session. */
+  loginWithGoogle: (idToken: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -53,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login: async (input) => accept(await authApi.login(input)),
       register: async (input) => accept(await authApi.register(input)),
+      loginWithGoogle: async (idToken) => accept(await authApi.google(idToken)),
       logout,
     }),
     [user, loading, accept, logout],
