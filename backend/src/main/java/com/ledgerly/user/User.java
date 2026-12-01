@@ -19,8 +19,13 @@ public class User {
     @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = 100)
+    /** Null for accounts created with Google sign-in. */
+    @Column(name = "password_hash", length = 100)
     private String passwordHash;
+
+    /** Firebase uid of the linked Google identity, if any. */
+    @Column(name = "firebase_uid", unique = true, length = 128)
+    private String firebaseUid;
 
     @Column(name = "business_name", nullable = false, length = 120)
     private String businessName;
@@ -36,6 +41,14 @@ public class User {
         this.passwordHash = passwordHash;
         this.businessName = businessName;
         this.createdAt = createdAt;
+    }
+
+    public void linkGoogle(String uid) {
+        this.firebaseUid = uid;
+    }
+
+    public String getFirebaseUid() {
+        return firebaseUid;
     }
 
     public Long getId() {

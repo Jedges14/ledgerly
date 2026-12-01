@@ -44,6 +44,9 @@ ledgerly:
     access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:60m}
   cors:
     allowed-origins: ${FRONTEND_ORIGIN:http://localhost:5173}
+  firebase:
+    # Firebase project id for "Continue with Google". Blank = Google sign-in off.
+    project-id: ${FIREBASE_PROJECT_ID:}
   agent:
     # Any OpenAI-compatible chat API with tool calling. Blank base URL = agent off.
     #   Local Ollama: http://localhost:11434/v1 (model e.g. qwen3-vl:4b, any API key)

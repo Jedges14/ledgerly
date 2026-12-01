@@ -1,6 +1,7 @@
 package com.ledgerly.auth;
 
 import com.ledgerly.auth.dto.AuthResponse;
+import com.ledgerly.auth.dto.GoogleSignInRequest;
 import com.ledgerly.auth.dto.LoginRequest;
 import com.ledgerly.auth.dto.RegisterRequest;
 import com.ledgerly.auth.dto.UserResponse;
@@ -47,6 +48,23 @@ public class AuthController {
     @ApiResponse(responseCode = "401", description = "Invalid email or password")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/google")
+    @Operation(summary = "Sign in with Google",
+            description = "Exchanges a Firebase Auth ID token from a Google sign-in for a Ledgerly access token. "
+                    + "Creates the account on first sign-in, or links Google to an account with the same verified "
+                    + "email.")
+    @ApiResponse(responseCode = "200", description = "Signed in")
+    @ApiResponse(responseCode = "401", description = "Invalid or expired Google token")
+    public AuthResponse google(@Valid @RequestBody GoogleSignInRequest request) {
+        return authService.google(request.idToken());
+    }
+
+    @GetMapping("/providers")
+    @Operation(summary = "Which sign-in methods are enabled on this server")
+    public java.util.Map<String, Boolean> providers() {
+        return java.util.Map.of("email", true, "google", authService.googleEnabled());
     }
 
     @GetMapping("/me")
