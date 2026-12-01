@@ -16,7 +16,7 @@ test('create an invoice, mark it sent, then paid', async ({ page }) => {
   await page.goto('/register');
   await page.getByLabel('Business name').fill('E2E Invoicing');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('password123');
+  await page.getByLabel('Password', { exact: true }).fill('password123');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Clients' })).toBeVisible();
 
