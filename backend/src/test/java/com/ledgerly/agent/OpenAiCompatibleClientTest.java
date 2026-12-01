@@ -10,7 +10,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,8 +22,8 @@ import org.springframework.web.client.RestClient;
 /** Wire format against a mocked OpenAI-compatible server. No real provider is called. */
 class OpenAiCompatibleClientTest {
 
-    private static final AgentProperties PROPS =
-            new AgentProperties("https://llm.test/v1", "test-model", "secret-key", Duration.ofSeconds(5), 5, 40);
+    private static final AgentProperties.Provider PROVIDER =
+            new AgentProperties.Provider("Test", "https://llm.test/v1", "test-model", "secret-key");
 
     private MockRestServiceServer server;
     private OpenAiCompatibleClient client;
@@ -34,7 +33,7 @@ class OpenAiCompatibleClientTest {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://llm.test/v1/")
                 .defaultHeader("Authorization", "Bearer secret-key");
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new OpenAiCompatibleClient(PROPS, builder.build());
+        client = new OpenAiCompatibleClient(PROVIDER, builder.build());
     }
 
     @Test
@@ -72,6 +71,7 @@ class OpenAiCompatibleClientTest {
 
         assertThat(reply.wantsTools()).isFalse();
         assertThat(reply.content()).isEqualTo("You have 3 clients.");
+        assertThat(reply.model()).isEqualTo("Test · test-model");
     }
 
     @Test
@@ -81,14 +81,5 @@ class OpenAiCompatibleClientTest {
         assertThatThrownBy(() -> client.complete(List.of(), List.of()))
                 .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.isUnavailable()).isFalse())
                 .hasMessageContaining("didn't respond");
-    }
-
-    @Test
-    void unconfiguredClientRefusesWithoutCallingAnything() {
-        OpenAiCompatibleClient off = new OpenAiCompatibleClient(
-                new AgentProperties("", "", "", Duration.ofSeconds(5), 5, 40));
-
-        assertThatThrownBy(() -> off.complete(List.of(), List.of()))
-                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.isUnavailable()).isTrue());
     }
 }

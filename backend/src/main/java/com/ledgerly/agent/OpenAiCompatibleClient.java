@@ -9,51 +9,45 @@ import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Minimal client for the OpenAI-compatible {@code POST /chat/completions} API with tool calling. Works with
- * Ollama locally and free hosted tiers (e.g. Groq). No SDK: just JSON over HTTP.
+ * Minimal client for one OpenAI-compatible {@code POST /chat/completions} endpoint with tool calling (Ollama,
+ * Groq, Gemini, OpenRouter...). No SDK: just JSON over HTTP. {@link ProviderPool} holds one per provider.
  */
-@Component
 public class OpenAiCompatibleClient implements LlmClient {
 
-    private final AgentProperties props;
+    private final AgentProperties.Provider provider;
     private final RestClient restClient;
 
-    @org.springframework.beans.factory.annotation.Autowired
-    public OpenAiCompatibleClient(AgentProperties props) {
-        this(props, props.enabled() ? build(props) : null);
+    public OpenAiCompatibleClient(AgentProperties.Provider provider, Duration timeout) {
+        this(provider, build(provider, timeout));
     }
 
     /** For tests: a prepared RestClient (e.g. bound to MockRestServiceServer). */
-    OpenAiCompatibleClient(AgentProperties props, RestClient restClient) {
-        this.props = props;
+    OpenAiCompatibleClient(AgentProperties.Provider provider, RestClient restClient) {
+        this.provider = provider;
         this.restClient = restClient;
     }
 
-    private static RestClient build(AgentProperties props) {
+    private static RestClient build(AgentProperties.Provider provider, Duration timeout) {
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
-        factory.setReadTimeout(props.timeout());
-        String base = props.baseUrl().endsWith("/") ? props.baseUrl() : props.baseUrl() + "/";
+        factory.setReadTimeout(timeout);
+        String base = provider.baseUrl().endsWith("/") ? provider.baseUrl() : provider.baseUrl() + "/";
         RestClient.Builder builder = RestClient.builder().baseUrl(base).requestFactory(factory);
-        if (props.apiKey() != null && !props.apiKey().isBlank()) {
-            builder.defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + props.apiKey());
+        if (provider.apiKey() != null && !provider.apiKey().isBlank()) {
+            builder.defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + provider.apiKey());
         }
         return builder.build();
     }
 
     @Override
     public Reply complete(List<Map<String, Object>> messages, List<Map<String, Object>> tools) {
-        if (restClient == null) {
-            throw AgentException.notConfigured();
-        }
         Map<String, Object> body = new HashMap<>();
-        body.put("model", props.model());
+        body.put("model", provider.model());
         body.put("messages", messages);
         body.put("tools", tools);
         body.put("temperature", 0.2);
@@ -81,11 +75,12 @@ public class OpenAiCompatibleClient implements LlmClient {
             calls.add(new ToolCall(id, fn.path("name").asString(), argsJson));
         }
         JsonNode content = message.path("content");
-        return new Reply(content.isNull() || content.isMissingNode() ? null : content.asString(), calls);
+        return new Reply(content.isNull() || content.isMissingNode() ? null : content.asString(), calls,
+                modelName());
     }
 
     @Override
     public String modelName() {
-        return props.model();
+        return provider.label();
     }
 }
