@@ -675,3 +675,8 @@ a.button.secondary {
   flex: 1;
   border-top: 1px solid var(--border);
 }
+
+.answered-by {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+}

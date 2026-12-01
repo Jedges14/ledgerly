@@ -48,12 +48,28 @@ ledgerly:
     # Firebase project id for "Continue with Google". Blank = Google sign-in off.
     project-id: ${FIREBASE_PROJECT_ID:}
   agent:
-    # Any OpenAI-compatible chat API with tool calling. Blank base URL = agent off.
-    #   Local Ollama: http://localhost:11434/v1 (model e.g. qwen3-vl:4b, any API key)
-    #   Groq free tier: https://api.groq.com/openai/v1 (model e.g. openai/gpt-oss-120b, key from console.groq.com)
+    # A pool of free OpenAI-compatible chat APIs with tool calling. Requests go to the first provider that
+    # isn't resting; on an error or rate limit it rests for `cooldown` and the next one answers.
+    # Agent is off when no provider is configured. Model IDs change: override them with the *_MODEL env vars.
+    # Optional custom provider, tried first (e.g. local Ollama: http://localhost:11434/v1, model qwen3-vl:4b).
     base-url: ${AGENT_BASE_URL:}
     model: ${AGENT_MODEL:}
     api-key: ${AGENT_API_KEY:}
+    # Hosted free tiers; each joins the pool only when its key is set.
+    providers:
+      - name: Groq          # key: console.groq.com
+        base-url: https://api.groq.com/openai/v1
+        model: ${GROQ_MODEL:openai/gpt-oss-120b}
+        api-key: ${GROQ_API_KEY:}
+      - name: Gemini        # key: aistudio.google.com (OpenAI-compatible endpoint)
+        base-url: https://generativelanguage.googleapis.com/v1beta/openai
+        model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+        api-key: ${GEMINI_API_KEY:}
+      - name: OpenRouter    # key: openrouter.ai; openrouter/free picks a free model that supports tools
+        base-url: https://openrouter.ai/api/v1
+        model: ${OPENROUTER_MODEL:openrouter/free}
+        api-key: ${OPENROUTER_API_KEY:}
+    cooldown: ${AGENT_COOLDOWN:60s}
     timeout: ${AGENT_TIMEOUT:60s}
     max-steps: 5
     daily-limit-per-user: ${AGENT_DAILY_LIMIT:40}

@@ -32,11 +32,11 @@ services:
         value: fake
       - key: FIREBASE_PROJECT_ID    # "Continue with Google" (blank = off)
         sync: false
-      - key: AGENT_BASE_URL         # AI agent: e.g. https://api.groq.com/openai/v1 (blank = off)
+      - key: GROQ_API_KEY           # AI agent pool: set any of these free keys (none = agent off)
         sync: false
-      - key: AGENT_MODEL            # e.g. openai/gpt-oss-120b
+      - key: GEMINI_API_KEY         # aistudio.google.com
         sync: false
-      - key: AGENT_API_KEY
+      - key: OPENROUTER_API_KEY     # openrouter.ai
         sync: false
       - key: JAVA_TOOL_OPTIONS      # fit the JVM into 512 MB
         value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"

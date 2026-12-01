@@ -43,7 +43,12 @@ public class AgentService {
     }
 
     public AgentStatus status() {
-        return new AgentStatus(props.enabled(), props.enabled() ? llm.modelName() : null);
+        if (!props.enabled()) {
+            return new AgentStatus(false, null, List.of());
+        }
+        List<String> providers = llm instanceof ProviderPool pool
+                ? pool.labels() : java.util.stream.Stream.ofNullable(llm.modelName()).toList();
+        return new AgentStatus(true, llm.modelName(), providers);
     }
 
     public AgentReply chat(Long userId, AgentChatRequest request) {
@@ -61,12 +66,14 @@ public class AgentService {
         history.forEach(m -> messages.add(Map.of("role", m.role(), "content", m.content())));
 
         List<AgentReply.Action> actions = new ArrayList<>();
+        String answeredBy = null;
         for (int step = 0; step < props.maxSteps(); step++) {
             LlmClient.Reply reply = llm.complete(messages, tools.definitions());
+            answeredBy = reply.model() != null ? reply.model() : llm.modelName();
             if (!reply.wantsTools()) {
                 String text = reply.content() == null || reply.content().isBlank()
                         ? "Done." : reply.content().trim();
-                return new AgentReply(text, actions, llm.modelName());
+                return new AgentReply(text, actions, answeredBy);
             }
             messages.add(assistantToolCallMessage(reply));
             for (LlmClient.ToolCall call : reply.toolCalls()) {
@@ -76,7 +83,7 @@ public class AgentService {
             }
         }
         return new AgentReply("I stopped after " + props.maxSteps() + " steps. Here is what I did so far; "
-                + "try a more specific request.", actions, llm.modelName());
+                + "try a more specific request.", actions, answeredBy);
     }
 
     private void countMessage(Long userId) {
