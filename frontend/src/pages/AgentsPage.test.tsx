@@ -9,7 +9,17 @@ function useAgent(enabled = true) {
   const sent: ChatMessage[][] = [];
   server.use(
     http.get('*/api/v1/agent/status', () =>
-      HttpResponse.json({ enabled, model: enabled ? 'openai/gpt-oss-120b' : null }),
+      HttpResponse.json({
+        enabled,
+        model: enabled ? 'Groq · openai/gpt-oss-120b' : null,
+        providers: enabled
+          ? [
+              'Groq · openai/gpt-oss-120b',
+              'Gemini · gemini-3.5-flash-lite',
+              'OpenRouter · openrouter/free',
+            ]
+          : [],
+      }),
     ),
     http.post('*/api/v1/agent/chat', async ({ request }) => {
       const body = (await request.json()) as { messages: ChatMessage[] };
@@ -17,7 +27,7 @@ function useAgent(enabled = true) {
       return HttpResponse.json({
         reply: 'Created Northwind Traders.',
         actions: [{ tool: 'create_client', summary: 'Created client Northwind Traders', ok: true }],
-        model: 'openai/gpt-oss-120b',
+        model: 'Gemini · gemini-3.5-flash-lite',
       });
     }),
   );
@@ -52,6 +62,18 @@ describe('AgentsPage', () => {
       '✓ Created client Northwind Traders',
     );
     expect(sent[0]).toEqual([{ role: 'user', content: 'Add a client called Northwind Traders' }]);
+  });
+
+  it('shows the free provider pool and which provider answered', async () => {
+    useAgent();
+    const { user } = renderApp({ route: '/agents', loggedIn: true });
+
+    expect(await screen.findByText('Free AI pool: Groq, Gemini, OpenRouter')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'How is this month going?' }));
+
+    expect(
+      await screen.findByText('Answered by Gemini · gemini-3.5-flash-lite'),
+    ).toBeInTheDocument();
   });
 
   it('offers suggestions that send immediately', async () => {

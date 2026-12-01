@@ -5,7 +5,12 @@ import { agentApi, type AgentAction, type ChatMessage } from '../api/agent';
 interface Turn {
   message: ChatMessage;
   actions?: AgentAction[];
+  /** Which provider in the pool answered. */
+  model?: string;
 }
+
+/** "Groq · openai/gpt-oss-120b" -> "Groq" */
+const providerName = (label: string) => label.split(' · ')[0];
 
 const SUGGESTIONS = [
   'How is this month going?',
@@ -29,7 +34,11 @@ export function AgentsPage() {
     onSuccess: async (reply) => {
       setTurns((t) => [
         ...t,
-        { message: { role: 'assistant', content: reply.reply }, actions: reply.actions },
+        {
+          message: { role: 'assistant', content: reply.reply },
+          actions: reply.actions,
+          model: reply.model,
+        },
       ]);
       // The agent may have changed data: refresh what other pages show.
       if (reply.actions.some((a) => a.ok && !a.summary.startsWith('Looked up'))) {
@@ -66,7 +75,13 @@ export function AgentsPage() {
     <section className="agents">
       <div className="page-header">
         <h1>Agents</h1>
-        {status.data?.enabled && <span className="muted">Model: {status.data.model}</span>}
+        {status.data?.enabled && (
+          <span className="muted" title={(status.data.providers ?? []).join('\n')}>
+            {(status.data.providers?.length ?? 0) > 1
+              ? `Free AI pool: ${status.data.providers!.map(providerName).join(', ')}`
+              : `Model: ${status.data.model}`}
+          </span>
+        )}
       </div>
       <p className="muted">
         Ask about your business or tell the assistant what to do. It can read your dashboard,
@@ -76,8 +91,8 @@ export function AgentsPage() {
 
       {!status.data?.enabled ? (
         <p className="banner" role="note">
-          The AI agent isn’t switched on for this server. It runs on a free model: a local Ollama
-          model, or a free hosted tier (see the README).
+          The AI agent isn’t switched on for this server. It runs on free models: a pool of free
+          hosted tiers (Groq, Google Gemini, OpenRouter) or a local Ollama model (see the README).
         </p>
       ) : (
         <>
@@ -106,6 +121,7 @@ export function AgentsPage() {
                     ))}
                   </ul>
                 )}
+                {turn.model && <p className="answered-by muted">Answered by {turn.model}</p>}
               </div>
             ))}
             {send.isPending && (
