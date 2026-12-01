@@ -1,7 +1,14 @@
+/*
+ * Theme tokens. Three surface levels give the "offset" look:
+ *   --page (background) < --panel (main content area) < --surface (cards, inputs, header).
+ * Dark values apply when the OS is dark (unless the user picked Light) or when Dark is picked.
+ */
 :root {
+  color-scheme: light;
   --text: #1a1a1a;
   --muted: #5c5c5c;
-  --bg: #f6f7f9;
+  --page: #e4e8ee;
+  --panel: #f5f7fa;
   --surface: #ffffff;
   --border: #d0d4da;
   --primary: #1d5fd1;
@@ -10,6 +17,7 @@
   --series-1: #2a78d6;
   --grid: #e6e8eb;
   --hover: rgba(0, 0, 0, 0.04);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
   font-family:
     system-ui,
     -apple-system,
@@ -18,28 +26,48 @@
     sans-serif;
   line-height: 1.5;
   color: var(--text);
-  background-color: var(--bg);
+  background-color: var(--page);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
     --text: #e8e8e8;
     --muted: #a4a4a4;
-    --bg: #15171a;
-    --surface: #1e2125;
-    --border: #3a3f46;
+    --page: #0c0e11;
+    --panel: #15181c;
+    --surface: #1f2328;
+    --border: #353b43;
     --primary: #4c8dff;
     --danger: #ff6b61;
     --success: #4cc27f;
     --series-1: #3987e5;
     --grid: #2c3036;
     --hover: rgba(255, 255, 255, 0.05);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text: #e8e8e8;
+  --muted: #a4a4a4;
+  --page: #0c0e11;
+  --panel: #15181c;
+  --surface: #1f2328;
+  --border: #353b43;
+  --primary: #4c8dff;
+  --danger: #ff6b61;
+  --success: #4cc27f;
+  --series-1: #3987e5;
+  --grid: #2c3036;
+  --hover: rgba(255, 255, 255, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 body {
   margin: 0;
-  background-color: var(--bg);
+  background-color: var(--page);
 }
 
 a {

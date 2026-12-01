@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { useAuth } from '../auth/useAuth';
 import { FormField } from '../components/FormField';
+import { PasswordField } from '../components/PasswordField';
 import { applyServerErrors } from '../components/applyServerErrors';
 
 const schema = z.object({
@@ -63,9 +64,8 @@ export function RegisterPage() {
           error={errors.email?.message}
           {...register('email')}
         />
-        <FormField
+        <PasswordField
           label="Password"
-          type="password"
           autoComplete="new-password"
           error={errors.password?.message}
           {...register('password')}
