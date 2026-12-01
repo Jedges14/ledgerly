@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { HealthStatus } from './components/HealthStatus';
 import { Layout } from './components/Layout';
+import { AgentsPage } from './pages/AgentsPage';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExpenseFormPage } from './pages/ExpenseFormPage';
@@ -98,6 +99,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ExpenseFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="agents"
+          element={
+            <ProtectedRoute>
+              <AgentsPage />
             </ProtectedRoute>
           }
         />
